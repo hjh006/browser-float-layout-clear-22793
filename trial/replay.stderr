@@ -1,0 +1,23 @@
+test_01_cli_sample_invocation (test_base.TestBaselineSmoke.test_01_cli_sample_invocation) ... ok
+test_02_vertical_blocks_auto_and_explicit_width (test_base.TestBaselineSmoke.test_02_vertical_blocks_auto_and_explicit_width) ... ok
+test_03_normal_block_margin_collapsing (test_base.TestBaselineSmoke.test_03_normal_block_margin_collapsing) ... ok
+test_04_normal_block_non_collapsing_margins (test_base.TestBaselineSmoke.test_04_normal_block_non_collapsing_margins) ... ok
+test_05_paragraph_char_wrapping_with_glyph_widths (test_base.TestBaselineSmoke.test_05_paragraph_char_wrapping_with_glyph_widths) ... ok
+test_06_paragraph_word_break_mode_character_conservation (test_base.TestBaselineSmoke.test_06_paragraph_word_break_mode_character_conservation) ... ok
+test_07_oversized_char_no_floats_zero_drop (test_base.TestBaselineSmoke.test_07_oversized_char_no_floats_zero_drop) ... ok
+test_08_empty_paragraph_and_bfc_children_without_floats (test_base.TestBaselineSmoke.test_08_empty_paragraph_and_bfc_children_without_floats) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.186s
+
+OK
+Traceback (most recent call last):
+  File "//tests/runner.py", line 20, in <module>
+    from tests.oracle import verify_case  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tests/oracle.py", line 20, in <module>
+    _SPEC.loader.exec_module(_REF_MOD)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '/solution/engine.py'

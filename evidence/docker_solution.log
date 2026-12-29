@@ -1,0 +1,15 @@
+test_01_cli_sample_invocation (test_base.TestBaselineSmoke.test_01_cli_sample_invocation) ... ok
+test_02_vertical_blocks_auto_and_explicit_width (test_base.TestBaselineSmoke.test_02_vertical_blocks_auto_and_explicit_width) ... ok
+test_03_normal_block_margin_collapsing (test_base.TestBaselineSmoke.test_03_normal_block_margin_collapsing) ... ok
+test_04_normal_block_non_collapsing_margins (test_base.TestBaselineSmoke.test_04_normal_block_non_collapsing_margins) ... ok
+test_05_paragraph_char_wrapping_with_glyph_widths (test_base.TestBaselineSmoke.test_05_paragraph_char_wrapping_with_glyph_widths) ... ok
+test_06_paragraph_word_break_mode_character_conservation (test_base.TestBaselineSmoke.test_06_paragraph_word_break_mode_character_conservation) ... ok
+test_07_oversized_char_no_floats_zero_drop (test_base.TestBaselineSmoke.test_07_oversized_char_no_floats_zero_drop) ... ok
+test_08_empty_paragraph_and_bfc_children_without_floats (test_base.TestBaselineSmoke.test_08_empty_paragraph_and_bfc_children_without_floats) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.189s
+
+OK
+RUNNER RESULT: passed=True cases=44/44 blockers=0 rubric_100=100.0
+REWARD=1

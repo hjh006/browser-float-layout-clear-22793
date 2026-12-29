@@ -1,0 +1,808 @@
+--- starter/engine.py	2026-12-29 08:30:45.351891543 +0000
++++ solution/engine.py	2026-12-29 08:32:02.703923112 +0000
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Starter CSS Block & Paragraph Layout Engine (Float Exclusion, Wrapping, Clear & BFC Avoidance Unimplemented).
++"""Reference CSS 2.1 Float Placement, Line-by-Line Text Wrapping, Clear & BFC Engine.
+ 
+ ClawHunt Order #22793 (Bid #93482 · B6 Feature Implementation · Browser Engine · Expert · #13780).
+ Pure Python 3.12 standard library only.
+@@ -23,6 +23,37 @@
+     left: float = 0.0
+ 
+ 
++@dataclass
++class FloatExclusion:
++    float_id: str
++    side: str
++    mx0: float
++    my0: float
++    mx1: float
++    my1: float
++
++
++@dataclass
++class BfcState:
++    container_width: float
++    bfc_id: str
++    default_line_height: float
++    default_ascent: float
++    default_char_w: float
++    glyph_widths: Dict[str, float]
++    collapse_margins: bool
++    left_floats: List[FloatExclusion]
++    right_floats: List[FloatExclusion]
++    prev_border_bottom: float = 0.0
++    pending_margin: float = 0.0
++    has_prev_block: bool = False
++    last_float_top: float = 0.0
++
++    @property
++    def flow_y(self) -> float:
++        return self.prev_border_bottom + self.pending_margin
++
++
+ def _round4(val: float) -> float:
+     out = round(float(val), 4)
+     return 0.0 if abs(out) < 1e-9 else out
+@@ -133,25 +164,288 @@
+     return box
+ 
+ 
+-def _layout_naive_bfc(
+-    elements: List[Dict[str, Any]],
+-    container_width: float,
+-    bfc_id: str,
+-    default_line_height: float,
+-    default_ascent: float,
+-    default_char_w: float,
+-    glyph_widths: Dict[str, float],
+-    collapse_margins: bool,
+-    offset_x: float = 0.0,
+-    offset_y: float = 0.0,
+-) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]], float, float, Dict[str, int]]:
+-    """Naive starter layout: handles normal blocks & non-float paragraphs; floats & clear unimplemented."""
+-    boxes: List[Dict[str, Any]] = []
+-    paragraphs: Dict[str, Dict[str, Any]] = {}
+-    prev_border_bottom = 0.0
+-    pending_margin = 0.0
+-    has_prev_block = False
+-    stats = {
++def _translate_boxes(boxes: List[Dict[str, Any]], dx: float, dy: float) -> List[Dict[str, Any]]:
++    shifted: List[Dict[str, Any]] = []
++    for b in boxes:
++        nb = dict(b)
++        nb["x"] = _round4(b["x"] + dx)
++        nb["y"] = _round4(b["y"] + dy)
++        mb = b["margin_box"]
++        nb["margin_box"] = [
++            _round4(mb[0] + dx),
++            _round4(mb[1] + dy),
++            _round4(mb[2] + dx),
++            _round4(mb[3] + dy),
++        ]
++        if "baseline" in b:
++            nb["baseline"] = _round4(b["baseline"] + dy)
++        if "available_interval" in b:
++            iv = b["available_interval"]
++            nb["available_interval"] = [_round4(iv[0] + dx), _round4(iv[1] + dx)]
++        shifted.append(nb)
++    return shifted
++
++
++def _translate_paragraphs(paragraphs: Dict[str, Dict[str, Any]], dy: float) -> Dict[str, Dict[str, Any]]:
++    shifted: Dict[str, Dict[str, Any]] = {}
++    for pid, info in paragraphs.items():
++        ni = dict(info)
++        ni["start_y"] = _round4(info["start_y"] + dy)
++        ni["end_y"] = _round4(info["end_y"] + dy)
++        shifted[pid] = ni
++    return shifted
++
++
++def _float_intersects(flt: FloatExclusion, y: float, height: float) -> bool:
++    """Return True if positive-height float exclusion intersects vertical span [y, y + height)."""
++    if flt.my1 <= flt.my0 + EPS:
++        return False
++    if height > EPS:
++        return flt.my0 < y + height - EPS and flt.my1 > y + EPS
++    return flt.my0 <= y + EPS and flt.my1 > y + EPS
++
++
++def _query_available_band(
++    state: BfcState,
++    y: float,
++    height: float,
++) -> Tuple[float, float, List[FloatExclusion]]:
++    """Compute float-free horizontal interval [left_edge, right_edge] across [y, y + height)."""
++    active_left = [f for f in state.left_floats if _float_intersects(f, y, height)]
++    active_right = [f for f in state.right_floats if _float_intersects(f, y, height)]
++    left_edge = max((f.mx1 for f in active_left), default=0.0)
++    right_edge = min((f.mx0 for f in active_right), default=state.container_width)
++    return left_edge, right_edge, active_left + active_right
++
++
++def _compute_clear_y(clear_mode: str, state: BfcState) -> float:
++    """Compute CSS 2.1 §9.5.2 clearance floor from preceding left/right/both floats."""
++    if clear_mode == "left":
++        return max((f.my1 for f in state.left_floats), default=0.0)
++    if clear_mode == "right":
++        return max((f.my1 for f in state.right_floats), default=0.0)
++    if clear_mode == "both":
++        return max((f.my1 for f in state.left_floats + state.right_floats), default=0.0)
++    return 0.0
++
++
++def _hypothetical_block_top(state: BfcState, margin_top: float) -> float:
++    if state.collapse_margins and state.has_prev_block:
++        return state.prev_border_bottom + max(state.pending_margin, margin_top)
++    return state.flow_y + margin_top
++
++
++def _record_steps(stats: Dict[str, int], steps: int) -> None:
++    stats["release_boundary_steps"] += steps
++    if steps > stats["max_steps_per_item"]:
++        stats["max_steps_per_item"] = steps
++
++
++def _find_band_placement(
++    state: BfcState,
++    start_y: float,
++    req_width: float,
++    height: float,
++    margin_left: float = 0.0,
++    margin_right: float = 0.0,
++) -> Tuple[float, float, float, int, bool]:
++    """Advance y strictly to the nearest release boundary until req_width fits or all floats clear."""
++    y = start_y
++    steps = 0
++    max_steps = len(state.left_floats) + len(state.right_floats) + 2
++    while True:
++        left_edge, right_edge, active = _query_available_band(state, y, height)
++        slot_left = max(left_edge, margin_left)
++        slot_right = min(right_edge, state.container_width - margin_right)
++        avail_w = slot_right - slot_left
++
++        if req_width <= avail_w + EPS:
++            return y, slot_left, slot_right, steps, False
++
++        release_candidates = [f.my1 for f in active if f.my1 > y + EPS]
++        if not release_candidates:
++            # Oversized fallback: all active floats cleared; place immediately without dropping or looping.
++            return y, margin_left, max(margin_left, state.container_width - margin_right), steps, True
++
++        next_y = min(release_candidates)
++        if next_y <= y + EPS or steps >= max_steps:
++            raise RuntimeError(f"Zero-width layout stall detected at y={y}")
++        y = next_y
++        steps += 1
++
++
++def _place_float(
++    elem: Dict[str, Any],
++    state: BfcState,
++    stats: Dict[str, int],
++) -> Dict[str, Any]:
++    elem_id = str(elem["id"])
++    side = str(elem.get("float", "left")).lower().strip()
++    if side not in ("left", "right"):
++        side = "left"
++    clear_mode = str(elem.get("clear", "none")).lower().strip()
++    margins = _parse_margins(elem)
++    width = max(0.0, float(elem.get("width", 0.0)))
++    height = max(0.0, float(elem.get("height", 0.0)))
++    outer_w = margins.left + width + margins.right
++    outer_h = margins.top + height + margins.bottom
++
++    hyp_y = max(state.flow_y, state.last_float_top)
++    clear_y = _compute_clear_y(clear_mode, state)
++    if clear_y > hyp_y + EPS:
++        stats["cleared_count"] += 1
++    start_y = max(hyp_y, clear_y)
++
++    my0, slot_left, slot_right, steps, oversized = _find_band_placement(
++        state=state,
++        start_y=start_y,
++        req_width=outer_w,
++        height=outer_h,
++    )
++    _record_steps(stats, steps)
++    if oversized:
++        stats["oversized_count"] += 1
++        mx0 = 0.0
++    elif side == "right":
++        mx0 = slot_right - outer_w
++    else:
++        mx0 = slot_left
++
++    border_x = mx0 + margins.left
++    border_y = my0 + margins.top
++    excl = FloatExclusion(
++        float_id=elem_id,
++        side=side,
++        mx0=mx0,
++        my0=my0,
++        mx1=mx0 + outer_w,
++        my1=my0 + outer_h,
++    )
++    if side == "right":
++        state.right_floats.append(excl)
++        stats["right_float_count"] += 1
++    else:
++        state.left_floats.append(excl)
++        stats["left_float_count"] += 1
++
++    state.last_float_top = max(state.last_float_top, my0)
++    return _make_box(
++        box_id=elem_id,
++        kind="float",
++        bfc_id=state.bfc_id,
++        x=border_x,
++        y=border_y,
++        width=width,
++        height=height,
++        margins=margins,
++        clear_mode=clear_mode,
++        float_side=side,
++    )
++
++
++def _place_paragraph(
++    elem: Dict[str, Any],
++    state: BfcState,
++    stats: Dict[str, int],
++) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
++    elem_id = str(elem["id"])
++    text = str(elem.get("text", ""))
++    break_mode = str(elem.get("break_mode", "char")).lower().strip()
++    clear_mode = str(elem.get("clear", "none")).lower().strip()
++    margins = _parse_margins(elem)
++    line_h = max(0.0, float(elem.get("line_height", state.default_line_height)))
++    ascent = max(0.0, float(elem.get("ascent", state.default_ascent)))
++    line_gap = max(0.0, float(elem.get("line_gap", 0.0)))
++
++    hyp_y = _hypothetical_block_top(state, margins.top)
++    clear_y = _compute_clear_y(clear_mode, state)
++    if clear_y > hyp_y + EPS:
++        stats["cleared_count"] += 1
++    start_y = max(hyp_y, clear_y)
++
++    tokens = _tokenize_paragraph(text, break_mode)
++    placed: List[Dict[str, Any]] = []
++    placed_parts: List[str] = []
++    line_y = start_y
++    line_index = 0
++    t_idx = 0
++    last_line_bottom = start_y
++    zero_m = BoxMargins()
++
++    while t_idx < len(tokens):
++        s0, e0 = tokens[t_idx]
++        w0 = _span_width(text, s0, e0, state.glyph_widths, state.default_char_w)
++
++        y, slot_left, slot_right, steps, oversized = _find_band_placement(
++            state=state,
++            start_y=line_y,
++            req_width=w0,
++            height=line_h,
++            margin_left=margins.left,
++            margin_right=margins.right,
++        )
++        _record_steps(stats, steps)
++        if oversized:
++            stats["oversized_count"] += 1
++
++        avail_w = max(0.0, slot_right - slot_left)
++        cur_w = w0
++        cur_end = e0
++        t_idx += 1
++
++        if not oversized:
++            while t_idx < len(tokens):
++                ns, ne = tokens[t_idx]
++                nw = _span_width(text, ns, ne, state.glyph_widths, state.default_char_w)
++                if cur_w + nw <= avail_w + EPS:
++                    cur_w += nw
++                    cur_end = ne
++                    t_idx += 1
++                else:
++                    break
++
++        piece = text[s0:cur_end]
++        placed_parts.append(piece)
++        placed.append(
++            _make_box(
++                box_id=f"{elem_id}#L{line_index}",
++                kind="line",
++                bfc_id=state.bfc_id,
++                x=slot_left,
++                y=y,
++                width=cur_w,
++                height=line_h,
++                margins=zero_m,
++                clear_mode=clear_mode if line_index == 0 else "none",
++                paragraph_id=elem_id,
++                line_index=line_index,
++                span=(s0, cur_end),
++                text=piece,
++                baseline=y + ascent,
++                available_interval=(slot_left, max(slot_left, slot_right)),
++            )
++        )
++        last_line_bottom = y + line_h
++        line_y = last_line_bottom + line_gap
++        line_index += 1
++
++    para_summary = {
++        "id": elem_id,
++        "bfc_id": state.bfc_id,
++        "text": text,
++        "line_count": line_index,
++        "start_y": _round4(start_y),
++        "end_y": _round4(last_line_bottom),
++        "conserved": "".join(placed_parts) == text,
++    }
++    state.prev_border_bottom = last_line_bottom
++    state.pending_margin = margins.bottom
++    state.has_prev_block = True
++    return placed, para_summary
++
++
++def _empty_stats() -> Dict[str, int]:
++    return {
+         "release_boundary_steps": 0,
+         "max_steps_per_item": 0,
+         "left_float_count": 0,
+@@ -160,184 +454,273 @@
+         "oversized_count": 0,
+     }
+ 
+-    for elem in elements:
+-        kind = str(elem.get("kind", "block")).lower().strip()
+-        elem_id = str(elem["id"])
+-        margins = _parse_margins(elem)
+-        clear_mode = str(elem.get("clear", "none")).lower().strip()
+ 
+-        if kind == "float":
+-            # TODO: Implement CSS 2.1 left/right float exclusion intervals, monotonic top ordering,
+-            # clear, nearest-release-boundary stepping, and oversized fallback.
+-            side = str(elem.get("float", "left")).lower().strip()
+-            w = max(0.0, float(elem.get("width", 0.0)))
+-            h = max(0.0, float(elem.get("height", 0.0)))
+-            flow_y = prev_border_bottom + pending_margin
+-            if side == "right":
+-                stats["right_float_count"] += 1
+-            else:
+-                stats["left_float_count"] += 1
+-            boxes.append(
+-                _make_box(
+-                    box_id=elem_id,
+-                    kind="float",
+-                    bfc_id=bfc_id,
+-                    x=offset_x + margins.left,
+-                    y=offset_y + flow_y + margins.top,
+-                    width=w,
+-                    height=h,
+-                    margins=margins,
+-                    clear_mode=clear_mode,
+-                    float_side=side,
+-                )
+-            )
+-            continue
++def _merge_child_stats(parent: Dict[str, int], child: Dict[str, int]) -> None:
++    parent["release_boundary_steps"] += child["release_boundary_steps"]
++    parent["max_steps_per_item"] = max(parent["max_steps_per_item"], child["max_steps_per_item"])
++    parent["left_float_count"] += child["left_float_count"]
++    parent["right_float_count"] += child["right_float_count"]
++    parent["cleared_count"] += child["cleared_count"]
++    parent["oversized_count"] += child["oversized_count"]
+ 
+-        if kind == "paragraph":
+-            text = str(elem.get("text", ""))
+-            break_mode = str(elem.get("break_mode", "char")).lower().strip()
+-            line_h = max(0.0, float(elem.get("line_height", default_line_height)))
+-            ascent = max(0.0, float(elem.get("ascent", default_ascent)))
+-            line_gap = max(0.0, float(elem.get("line_gap", 0.0)))
+-
+-            if collapse_margins and has_prev_block:
+-                start_y = prev_border_bottom + max(pending_margin, margins.top)
+-            else:
+-                start_y = prev_border_bottom + pending_margin + margins.top
+-
+-            slot_left = margins.left
+-            slot_right = max(slot_left, container_width - margins.right)
+-            avail_w = slot_right - slot_left
+-            tokens = _tokenize_paragraph(text, break_mode)
+-            line_y = start_y
+-            line_index = 0
+-            t_idx = 0
+-            last_line_bottom = start_y
+-            zero_m = BoxMargins()
+-            placed_text_parts: List[str] = []
+ 
+-            while t_idx < len(tokens):
+-                s0, e0 = tokens[t_idx]
+-                w0 = _span_width(text, s0, e0, glyph_widths, default_char_w)
+-                oversized = w0 > avail_w + EPS
+-                if oversized:
+-                    stats["oversized_count"] += 1
+-                cur_w = w0
+-                cur_end = e0
+-                t_idx += 1
+-
+-                if not oversized:
+-                    while t_idx < len(tokens):
+-                        ns, ne = tokens[t_idx]
+-                        nw = _span_width(text, ns, ne, glyph_widths, default_char_w)
+-                        if cur_w + nw <= avail_w + EPS:
+-                            cur_w += nw
+-                            cur_end = ne
+-                            t_idx += 1
+-                        else:
+-                            break
+-
+-                piece = text[s0:cur_end]
+-                placed_text_parts.append(piece)
+-                boxes.append(
+-                    _make_box(
+-                        box_id=f"{elem_id}#L{line_index}",
+-                        kind="line",
+-                        bfc_id=bfc_id,
+-                        x=offset_x + slot_left,
+-                        y=offset_y + line_y,
+-                        width=cur_w,
+-                        height=line_h,
+-                        margins=zero_m,
+-                        clear_mode=clear_mode if line_index == 0 else "none",
+-                        paragraph_id=elem_id,
+-                        line_index=line_index,
+-                        span=(s0, cur_end),
+-                        text=piece,
+-                        baseline=offset_y + line_y + ascent,
+-                        available_interval=(offset_x + slot_left, offset_x + slot_right),
+-                    )
+-                )
+-                last_line_bottom = line_y + line_h
+-                line_y = last_line_bottom + line_gap
+-                line_index += 1
+-
+-            paragraphs[elem_id] = {
+-                "id": elem_id,
+-                "bfc_id": bfc_id,
+-                "text": text,
+-                "line_count": line_index,
+-                "start_y": _round4(offset_y + start_y),
+-                "end_y": _round4(offset_y + last_line_bottom),
+-                "conserved": "".join(placed_text_parts) == text,
+-            }
+-            prev_border_bottom = last_line_bottom
+-            pending_margin = margins.bottom
+-            has_prev_block = True
+-            continue
+-
+-        # Block or BFC block (starter does not avoid floats, apply clear, or enclose child floats)
+-        is_bfc = bool(elem.get("establish_bfc", False))
+-        raw_w = elem.get("width")
+-        raw_h = elem.get("height")
+-        min_w = max(0.0, float(elem.get("min_width", 0.0)))
+-        children = elem.get("children") or []
++def _place_auto_width_bfc_block(
++    elem_id: str,
++    state: BfcState,
++    start_y: float,
++    explicit_h: Optional[float],
++    min_w: float,
++    margins: BoxMargins,
++    children: List[Dict[str, Any]],
++) -> Tuple[float, float, float, float, List[Dict[str, Any]], Dict[str, Dict[str, Any]], Dict[str, int], int, bool]:
++    """Place an auto-width BFC block without overlapping outer floats, enclosing inner floats."""
++    y = start_y
++    steps = 0
++    full_avail = max(0.0, state.container_width - margins.left - margins.right)
++    max_steps = len(state.left_floats) + len(state.right_floats) + 2
++
++    while True:
++        probe_h = explicit_h if explicit_h is not None else 0.0
++        left_e, right_e, active = _query_available_band(state, y, probe_h)
++        eff_left = max(left_e, margins.left)
++        eff_right = min(right_e, state.container_width - margins.right)
++        eff_avail = eff_right - eff_left
+ 
+-        if collapse_margins and has_prev_block:
+-            border_top = prev_border_bottom + max(pending_margin, margins.top)
+-        else:
+-            border_top = prev_border_bottom + pending_margin + margins.top
++        too_narrow = eff_avail < min_w - EPS or (
++            eff_avail <= EPS and bool(active) and full_avail > EPS
++        )
++        if too_narrow:
++            cands = [f.my1 for f in active if f.my1 > y + EPS]
++            if cands:
++                next_y = min(cands)
++                if next_y <= y + EPS or steps >= max_steps:
++                    raise RuntimeError(f"Zero-width BFC stall at y={y}")
++                y = next_y
++                steps += 1
++                continue
++            placed_w = max(min_w, full_avail)
++            oversized = min_w > full_avail + EPS
++            if children:
++                c_boxes, c_paras, c_flow, c_flt, c_stats = _layout_bfc(
++                    elements=children,
++                    container_width=placed_w,
++                    bfc_id=elem_id,
++                    default_line_height=state.default_line_height,
++                    default_ascent=state.default_ascent,
++                    default_char_w=state.default_char_w,
++                    glyph_widths=state.glyph_widths,
++                    collapse_margins=state.collapse_margins,
++                )
++                h = explicit_h if explicit_h is not None else max(c_flow, c_flt)
++                return y, margins.left, placed_w, h, c_boxes, c_paras, c_stats, steps, oversized
++            return y, margins.left, placed_w, (explicit_h or 0.0), [], {}, _empty_stats(), steps, oversized
+ 
+-        if raw_w is None:
+-            w = max(min_w, max(0.0, container_width - margins.left - margins.right))
+-        else:
+-            w = max(0.0, float(raw_w))
++        if not children or explicit_h is not None:
++            placed_w = max(min_w, max(0.0, eff_avail))
++            if children:
++                c_boxes, c_paras, _, _, c_stats = _layout_bfc(
++                    elements=children,
++                    container_width=placed_w,
++                    bfc_id=elem_id,
++                    default_line_height=state.default_line_height,
++                    default_ascent=state.default_ascent,
++                    default_char_w=state.default_char_w,
++                    glyph_widths=state.glyph_widths,
++                    collapse_margins=state.collapse_margins,
++                )
++                return y, eff_left, placed_w, float(explicit_h), c_boxes, c_paras, c_stats, steps, False
++            return y, eff_left, placed_w, (explicit_h or 0.0), [], {}, _empty_stats(), steps, False
+ 
+-        child_boxes: List[Dict[str, Any]] = []
+-        if is_bfc and children:
+-            child_boxes, child_paras, inner_flow_h, _, child_stats = _layout_naive_bfc(
++        # Auto-width + auto-height BFC block with children: converge width against intruding floats.
++        while True:
++            cand_w = max(min_w, max(0.0, eff_right - eff_left))
++            c_boxes, c_paras, c_flow, c_flt, c_stats = _layout_bfc(
++                elements=children,
++                container_width=cand_w,
++                bfc_id=elem_id,
++                default_line_height=state.default_line_height,
++                default_ascent=state.default_ascent,
++                default_char_w=state.default_char_w,
++                glyph_widths=state.glyph_widths,
++                collapse_margins=state.collapse_margins,
++            )
++            inner_h = max(c_flow, c_flt)
++            b_left, b_right, b_active = _query_available_band(state, y, inner_h)
++            new_left = max(eff_left, b_left, margins.left)
++            new_right = min(eff_right, b_right, state.container_width - margins.right)
++            if new_left <= eff_left + EPS and new_right >= eff_right - EPS:
++                return y, eff_left, cand_w, inner_h, c_boxes, c_paras, c_stats, steps, False
++
++            new_avail = new_right - new_left
++            if new_avail >= min_w - EPS and (new_avail > EPS or full_avail <= EPS):
++                eff_left, eff_right = new_left, new_right
++                continue
++
++            cands = [f.my1 for f in b_active if f.my1 > y + EPS]
++            if not cands:
++                return y, margins.left, max(min_w, full_avail), inner_h, c_boxes, c_paras, c_stats, steps, False
++            y = min(cands)
++            steps += 1
++            break
++
++
++def _place_block(
++    elem: Dict[str, Any],
++    state: BfcState,
++    stats: Dict[str, int],
++) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]:
++    elem_id = str(elem["id"])
++    clear_mode = str(elem.get("clear", "none")).lower().strip()
++    margins = _parse_margins(elem)
++    is_bfc = bool(elem.get("establish_bfc", False))
++    raw_w = elem.get("width")
++    raw_h = elem.get("height")
++    min_w = max(0.0, float(elem.get("min_width", 0.0)))
++    children = elem.get("children") or []
++
++    hyp_y = _hypothetical_block_top(state, margins.top)
++    clear_y = _compute_clear_y(clear_mode, state)
++    if clear_y > hyp_y + EPS:
++        stats["cleared_count"] += 1
++    start_y = max(hyp_y, clear_y)
++    explicit_h: Optional[float] = None if raw_h is None else max(0.0, float(raw_h))
++
++    if not is_bfc:
++        w = (
++            max(0.0, float(raw_w))
++            if raw_w is not None
++            else max(min_w, max(0.0, state.container_width - margins.left - margins.right))
++        )
++        h = explicit_h if explicit_h is not None else 0.0
++        box = _make_box(
++            box_id=elem_id,
++            kind="block",
++            bfc_id=state.bfc_id,
++            x=margins.left,
++            y=start_y,
++            width=w,
++            height=h,
++            margins=margins,
++            clear_mode=clear_mode,
++        )
++        state.prev_border_bottom = start_y + h
++        state.pending_margin = margins.bottom
++        state.has_prev_block = True
++        return [box], {}
++
++    child_boxes: List[Dict[str, Any]] = []
++    child_paras: Dict[str, Dict[str, Any]] = {}
++    if raw_w is not None:
++        w = max(0.0, float(raw_w))
++        child_stats: Optional[Dict[str, int]] = None
++        if children:
++            child_boxes, child_paras, c_flow, c_flt, child_stats = _layout_bfc(
+                 elements=children,
+                 container_width=w,
+                 bfc_id=elem_id,
+-                default_line_height=default_line_height,
+-                default_ascent=default_ascent,
+-                default_char_w=default_char_w,
+-                glyph_widths=glyph_widths,
+-                collapse_margins=collapse_margins,
+-                offset_x=offset_x + margins.left,
+-                offset_y=offset_y + border_top,
++                default_line_height=state.default_line_height,
++                default_ascent=state.default_ascent,
++                default_char_w=state.default_char_w,
++                glyph_widths=state.glyph_widths,
++                collapse_margins=state.collapse_margins,
+             )
+-            paragraphs.update(child_paras)
+-            for k in ("left_float_count", "right_float_count", "oversized_count"):
+-                stats[k] += child_stats[k]
+-            h = max(0.0, float(raw_h)) if raw_h is not None else inner_flow_h
++            h = explicit_h if explicit_h is not None else max(c_flow, c_flt)
+         else:
+-            h = max(0.0, float(raw_h)) if raw_h is not None else 0.0
++            h = explicit_h if explicit_h is not None else 0.0
+ 
+-        boxes.append(
+-            _make_box(
+-                box_id=elem_id,
+-                kind="bfc_block" if is_bfc else "block",
+-                bfc_id=bfc_id,
+-                x=offset_x + margins.left,
+-                y=offset_y + border_top,
+-                width=w,
+-                height=h,
+-                margins=margins,
+-                clear_mode=clear_mode,
+-            )
++        y, slot_left, _, steps, oversized = _find_band_placement(
++            state=state,
++            start_y=start_y,
++            req_width=w,
++            height=h,
++            margin_left=margins.left,
++            margin_right=margins.right,
+         )
+-        boxes.extend(child_boxes)
+-        prev_border_bottom = border_top + h
+-        pending_margin = margins.bottom
+-        has_prev_block = True
++        _record_steps(stats, steps)
++        if oversized:
++            stats["oversized_count"] += 1
++        if child_stats is not None:
++            _merge_child_stats(stats, child_stats)
++        x = slot_left
++    else:
++        y, x, w, h, child_boxes, child_paras, c_stats_auto, steps, oversized = _place_auto_width_bfc_block(
++            elem_id=elem_id,
++            state=state,
++            start_y=start_y,
++            explicit_h=explicit_h,
++            min_w=min_w,
++            margins=margins,
++            children=children,
++        )
++        _record_steps(stats, steps)
++        if oversized:
++            stats["oversized_count"] += 1
++        _merge_child_stats(stats, c_stats_auto)
++
++    box = _make_box(
++        box_id=elem_id,
++        kind="bfc_block",
++        bfc_id=state.bfc_id,
++        x=x,
++        y=y,
++        width=w,
++        height=h,
++        margins=margins,
++        clear_mode=clear_mode,
++    )
++    shifted_children = _translate_boxes(child_boxes, x, y) if child_boxes else []
++    shifted_paras = _translate_paragraphs(child_paras, y) if child_paras else {}
++    state.prev_border_bottom = y + h
++    state.pending_margin = margins.bottom
++    state.has_prev_block = True
++    return [box] + shifted_children, shifted_paras
++
+ 
+-    normal_flow_height = prev_border_bottom + pending_margin
+-    return boxes, paragraphs, normal_flow_height, 0.0, stats
++def _layout_bfc(
++    elements: List[Dict[str, Any]],
++    container_width: float,
++    bfc_id: str,
++    default_line_height: float,
++    default_ascent: float,
++    default_char_w: float,
++    glyph_widths: Dict[str, float],
++    collapse_margins: bool,
++) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]], float, float, Dict[str, int]]:
++    state = BfcState(
++        container_width=container_width,
++        bfc_id=bfc_id,
++        default_line_height=default_line_height,
++        default_ascent=default_ascent,
++        default_char_w=default_char_w,
++        glyph_widths=glyph_widths,
++        collapse_margins=collapse_margins,
++        left_floats=[],
++        right_floats=[],
++    )
++    stats = _empty_stats()
++    boxes: List[Dict[str, Any]] = []
++    paragraphs: Dict[str, Dict[str, Any]] = {}
++
++    for elem in elements:
++        kind = str(elem.get("kind", "block")).lower().strip()
++        if kind == "float":
++            boxes.append(_place_float(elem, state, stats))
++        elif kind == "paragraph":
++            p_boxes, p_summary = _place_paragraph(elem, state, stats)
++            boxes.extend(p_boxes)
++            paragraphs[p_summary["id"]] = p_summary
++        else:
++            b_boxes, b_paras = _place_block(elem, state, stats)
++            boxes.extend(b_boxes)
++            paragraphs.update(b_paras)
++
++    normal_flow_height = state.flow_y
++    max_float_bottom = max((f.my1 for f in state.left_floats + state.right_floats), default=0.0)
++    return boxes, paragraphs, normal_flow_height, max_float_bottom, stats
+ 
+ 
+ def run(payload: Dict[str, Any]) -> Dict[str, Any]:
+-    """Run CSS block/paragraph/float layout on the given workload payload."""
++    """Run exact CSS 2.1 float/clear/wrapping/BFC layout on the given payload."""
+     container_width = max(0.0, float(payload.get("container_width", 0.0)))
+     establish_bfc = bool(payload.get("establish_bfc", True))
+     default_line_height = max(0.0, float(payload.get("default_line_height", 20.0)))
+@@ -348,7 +731,7 @@
+     elements = list(payload.get("elements") or [])
+ 
+     exp_bf, total_chars_in = _count_expected(elements)
+-    boxes, paragraphs, normal_flow_h, max_float_b, stats = _layout_naive_bfc(
++    boxes, paragraphs, normal_flow_h, max_float_b, stats = _layout_bfc(
+         elements=elements,
+         container_width=container_width,
+         bfc_id="root",
+@@ -358,7 +741,7 @@
+         glyph_widths=glyph_widths,
+         collapse_margins=collapse_margins,
+     )
+-    container_height = normal_flow_h
++    container_height = max(normal_flow_h, max_float_b) if establish_bfc else normal_flow_h
+     lines = [b for b in boxes if b["kind"] == "line"]
+     bf_placed = sum(1 for b in boxes if b["kind"] != "line")
+     total_chars_placed = sum(len(ln["text"]) for ln in lines)

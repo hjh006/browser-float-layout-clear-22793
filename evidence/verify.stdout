@@ -1,0 +1,268 @@
+{
+  "task_id": "browser-float-layout-clear-22793",
+  "order_id": 22793,
+  "bid_id": 93482,
+  "python_version": "3.12.16",
+  "exit_status": 0,
+  "overall_passed": true,
+  "starter_control": {
+    "baseline_8_passed": true,
+    "baseline_exit_code": 0,
+    "hidden_passed": false,
+    "cases_passed": 6,
+    "cases_total": 44,
+    "blocker_count": 334,
+    "rubric_100": 42.25,
+    "first_failure_case": "core_01_staggered_dual_side_paragraph_line_by_line_wrap",
+    "first_failure_input": {
+      "container_width": 300,
+      "element_count": 3,
+      "description": "Bid #93482 canonical: L(w=100,h=60) + R(w=80,h=40) in 300px -> lines widen [100,220] -> [100,300] -> [0,300]"
+    },
+    "first_failure_conflict": {
+      "kind": "float_float_overlap",
+      "bfc_id": "root",
+      "box_a": "fl",
+      "box_b": "fr",
+      "cell": [
+        0,
+        0
+      ]
+    },
+    "first_failure_diffs": [
+      "container_height: got=60.0 exp=80.0",
+      "normal_flow_height: got=60.0 exp=80.0",
+      "max_float_bottom: got=0.0 exp=60.0",
+      "box_id_set_mismatch: missing=['p1#L3'] extra=[]"
+    ],
+    "first_failure_ascii_diagram": "[ACTUAL core_01_staggered_dual_side_paragraph_line_by_line_wrap] W=300.0 H=60.0 (L=left R=right ==line B=bfc X=conflict)\n+------------------------------------------------------------+\n|XXXXXXXXXXXXXXXXXXXX========================================|\n|XXXXXXXXXXXXXXXXXXXX========================================|\n|XXXXXXXXXXXXXXXXXXXX========================================|\n|XXXXXXXXXXXXXXXXXXXX========================================|\n|XXXXXXXXXXXXXXXXXXXX========================================|\n|XXXXXXXXXXXXXXXXXXXX========================================|\n|XXXXXXXXXXXXXXXXXXXX========================================|\n|XXXXXXXXXXXXXXXXXXXX========================================|\n|XXXXXXXXXXXXXXXXXXXX========================================|\n|XXXXXXXXXXXXXXXXXXXX========================================|\n|XXXXXXXXXXXXXXXXXXXX========================================|\n|XXXXLLLLLLLLLLLLLLLL........................................|\n|XXXXLLLLLLLLLLLLLLLL........................................|\n|XXXXLLLLLLLLLLLLLLLL........................................|\n|XXXXLLLLLLLLLLLLLLLL........................................|\n|XXXXLLLLLLLLLLLLLLLL........................................|\n+------------------------------------------------------------+\n[EXPECTED core_01_staggered_dual_side_paragraph_line_by_line_wrap] W=300.0 H=80.0 (L=left R=right ==line B=bfc X=conflict)\n+------------------------------------------------------------+\n|LLLLLLLLLLLLLLLLLLLL========================RRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLL========================RRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLL========================RRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLL========================RRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLL========================RRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLL========================RRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLL========================RRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLL========================RRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLL========================================|\n|LLLLLLLLLLLLLLLLLLLL========================================|\n|LLLLLLLLLLLLLLLLLLLL========================================|\n|LLLLLLLLLLLLLLLLLLLL========================================|\n|====================================........................|\n|====================================........................|\n|====================================........................|\n|====================================........................|\n+------------------------------------------------------------+"
+  },
+  "reference_control": {
+    "baseline_8_passed": true,
+    "baseline_exit_code": 0,
+    "solution_self_tests_passed": true,
+    "solution_self_tests_exit_code": 0,
+    "hidden_passed": true,
+    "cases_passed": 44,
+    "cases_total": 44,
+    "by_category": {
+      "core": {
+        "passed": 20,
+        "total": 20
+      },
+      "edge": {
+        "passed": 18,
+        "total": 18
+      },
+      "legacy": {
+        "passed": 6,
+        "total": 6
+      }
+    },
+    "blocker_count": 0,
+    "rubric": {
+      "functional_and_test_quality": 1.0,
+      "code_quality": 1.0,
+      "modification_scope": 1.0,
+      "code_style": 1.0,
+      "weighted_total": 1.0,
+      "weighted_total_100": 100.0
+    }
+  },
+  "mutation_testing": {
+    "killed": 10,
+    "total": 10,
+    "kill_rate": 1.0,
+    "mutants": [
+      {
+        "id": "M01_off_by_one_boundary_touch",
+        "description": "Bid #93482 fault control (边界差一): reject exact boundary-touching fits where req_width == avail_w",
+        "killed": true,
+        "cases_passed": 41,
+        "cases_total": 44,
+        "blocker_count": 21,
+        "sample_failure_case": "edge_02_zero_width_corridor_pinched_no_stall",
+        "sample_first_conflict": {
+          "kind": "coordinate_mismatch",
+          "box_id": "fr",
+          "field": "y",
+          "got": 40.0,
+          "expected": 0.0,
+          "line_index": null,
+          "paragraph_id": null
+        },
+        "sample_diffs": [
+          "container_height: got=110.0 exp=80.0",
+          "normal_flow_height: got=40.0 exp=80.0"
+        ]
+      },
+      {
+        "id": "M02_wrong_clear_side",
+        "description": "Bid #93482 fault control (错误清除): clear:left wrongly clears both left and right floats",
+        "killed": true,
+        "cases_passed": 42,
+        "cases_total": 44,
+        "blocker_count": 23,
+        "sample_failure_case": "core_08_clear_left_on_paragraph_ignores_taller_right_float",
+        "sample_first_conflict": {
+          "kind": "coordinate_mismatch",
+          "box_id": "p#L0",
+          "field": "y",
+          "got": 100.0,
+          "expected": 40.0,
+          "line_index": 0,
+          "paragraph_id": "p"
+        },
+        "sample_diffs": [
+          "container_height: got=140.0 exp=100.0",
+          "normal_flow_height: got=140.0 exp=80.0"
+        ]
+      },
+      {
+        "id": "M03_zero_width_stall",
+        "description": "Bid #93482 fault control (零宽停滞): fail to advance y when available width is <= 0",
+        "killed": true,
+        "cases_passed": 37,
+        "cases_total": 44,
+        "blocker_count": 7,
+        "sample_failure_case": "core_04_multi_stage_staggered_5_heights_canyon",
+        "sample_first_conflict": {
+          "kind": "exception",
+          "error": "Zero-width layout stall detected at y=64.0"
+        },
+        "sample_diffs": [
+          "Zero-width layout stall detected at y=64.0"
+        ]
+      },
+      {
+        "id": "M04_no_monotonic_float_top",
+        "description": "Omit last_float_top monotonic floor so a later float rises above an earlier dropped float (CSS 2.1 Rule 5)",
+        "killed": true,
+        "cases_passed": 40,
+        "cases_total": 44,
+        "blocker_count": 16,
+        "sample_failure_case": "core_07_monotonic_float_top_rule5_right_after_dropped_left",
+        "sample_first_conflict": {
+          "kind": "monotonic_float_top_violation",
+          "float_id": "r1",
+          "my0": 0.0,
+          "prev_my0": 80.0
+        },
+        "sample_diffs": [
+          "box[r1].y: got=0.0 exp=80.0",
+          "box[r1].margin_box[1]: got=0.0 exp=80.0"
+        ]
+      },
+      {
+        "id": "M05_jump_max_instead_of_min_release",
+        "description": "Jump to max(release_candidates) instead of nearest release boundary min(release_candidates)",
+        "killed": true,
+        "cases_passed": 33,
+        "cases_total": 44,
+        "blocker_count": 23,
+        "sample_failure_case": "core_02_pinched_canyon_advances_to_nearest_release_boundary",
+        "sample_first_conflict": {
+          "kind": "box_id_mismatch",
+          "missing": [
+            "p1#L1"
+          ],
+          "extra": []
+        },
+        "sample_diffs": [
+          "container_height: got=100.0 exp=80.0",
+          "normal_flow_height: got=100.0 exp=80.0"
+        ]
+      },
+      {
+        "id": "M06_step_1px_instead_of_release_boundary",
+        "description": "Naive 1px vertical stepping instead of jumping to nearest release boundary",
+        "killed": true,
+        "cases_passed": 22,
+        "cases_total": 44,
+        "blocker_count": 58,
+        "sample_failure_case": "core_02_pinched_canyon_advances_to_nearest_release_boundary",
+        "sample_first_conflict": null,
+        "sample_diffs": []
+      },
+      {
+        "id": "M07_point_check_instead_of_vertical_span",
+        "description": "Check floats only at single y slice instead of full vertical span [y, y + height)",
+        "killed": true,
+        "cases_passed": 38,
+        "cases_total": 44,
+        "blocker_count": 30,
+        "sample_failure_case": "core_04_multi_stage_staggered_5_heights_canyon",
+        "sample_first_conflict": {
+          "kind": "float_line_overlap",
+          "bfc_id": "root",
+          "float_id": "mid",
+          "box_id": "p1#L4",
+          "line_index": 4,
+          "paragraph_id": "p1",
+          "cell": [
+            60,
+            74
+          ]
+        },
+        "sample_diffs": [
+          "container_height: got=96.0 exp=106.0",
+          "normal_flow_height: got=80.0 exp=106.0"
+        ]
+      },
+      {
+        "id": "M08_drop_oversized_char_breaks_conservation",
+        "description": "Drop oversized atomic character/word instead of placing it (violates 字符守恒)",
+        "killed": true,
+        "cases_passed": 40,
+        "cases_total": 44,
+        "blocker_count": 39,
+        "sample_failure_case": "edge_04_oversized_single_char_after_floats_zero_drop",
+        "sample_first_conflict": {
+          "kind": "character_conservation_failure",
+          "chars_input": 11,
+          "chars_placed": 10
+        },
+        "sample_diffs": [
+          "container_height: got=60.0 exp=100.0",
+          "normal_flow_height: got=40.0 exp=100.0"
+        ]
+      },
+      {
+        "id": "M09_right_float_wrong_x_alignment",
+        "description": "Place right float at container_width - outer_w instead of slot_right - outer_w (overlapping earlier right floats)",
+        "killed": true,
+        "cases_passed": 40,
+        "cases_total": 44,
+        "blocker_count": 16,
+        "sample_failure_case": "core_03_multi_stage_staggered_3_heights_release_steps",
+        "sample_first_conflict": {
+          "kind": "float_float_overlap",
+          "bfc_id": "root",
+          "box_a": "r1",
+          "box_b": "r2",
+          "cell": [
+            250,
+            0
+          ]
+        },
+        "sample_diffs": [
+          "box[r2].x: got=250.0 exp=180.0",
+          "box[r2].margin_box[0]: got=250.0 exp=180.0"
+        ]
+      },
+      {
+        "id": "M10_no_bfc_height_enclosure",
+        "description": "Fail to expand establish_bfc=True parent height to enclose overhanging floats",
+        "killed": true,
+        "cases_passed": 29,
+        "cases_total": 44,
+        "blocker_count": 18,
+        "sample_failure_case": "core_03_multi_stage_staggered_3_heights_release_steps",
+        "sample_first_conflict": null,
+        "sample_diffs": [
+          "container_height: got=0.0 exp=100.0"
+        ]
+      }
+    ]
+  }
+}

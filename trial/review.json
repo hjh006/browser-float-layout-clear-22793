@@ -1,0 +1,222 @@
+{
+  "candidate": "/home/antigravity/deliveries/browser-float-layout-clear-22793/trial",
+  "exit_status": 1,
+  "baseline_passed": true,
+  "baseline_exit_code": 0,
+  "evaluation": {
+    "passed": false,
+    "cases_passed": 37,
+    "cases_total": 44,
+    "by_category": {
+      "core": {
+        "passed": 18,
+        "total": 20
+      },
+      "edge": {
+        "passed": 13,
+        "total": 18
+      },
+      "legacy": {
+        "passed": 6,
+        "total": 6
+      }
+    },
+    "functional_score": 0.8478,
+    "rubric": {
+      "functional_and_test_quality": 0.8478,
+      "code_quality": 1.0,
+      "modification_scope": 1.0,
+      "code_style": 1.0,
+      "weighted_total": 0.9087,
+      "weighted_total_100": 90.87
+    },
+    "blocker_count": 4,
+    "blockers": [
+      "B4_FLOAT_MONOTONIC_AND_BAND:para_p1_start_y",
+      "B3_NO_OVERLAP:para_p1_start_y",
+      "B6_LOOP_OR_STEP_BUDGET:para_p_start_y",
+      "B4_FLOAT_MONOTONIC_AND_BAND:para_p_start_y"
+    ],
+    "code_quality": {
+      "score": 1.0,
+      "checks": {
+        "stdlib_only": true,
+        "no_bare_except": true,
+        "no_cheat_literals": true,
+        "modular_functions": true,
+        "no_stray_prints": true
+      },
+      "bad_imports": [],
+      "bare_excepts": 0,
+      "function_count": 22,
+      "max_cyclomatic_complexity": 80,
+      "cheat_hits": []
+    },
+    "modification_scope": {
+      "score": 1.0,
+      "checks": {
+        "single_target_file": true,
+        "non_empty_patch": true,
+        "bounded_line_count": true,
+        "preserves_run_entrypoint": true
+      },
+      "lines_total": 907,
+      "lines_added": 607,
+      "lines_removed": 105,
+      "disallowed_files": []
+    },
+    "code_style": {
+      "score": 1.0,
+      "checks": {
+        "no_tab_indentation": true,
+        "no_trailing_whitespace": true,
+        "max_line_len_140": true,
+        "has_module_docstring": true,
+        "no_unused_imports": true,
+        "uses_future_annotations": true,
+        "structured_data_models": true,
+        "explicit_line_coords_and_intervals": true
+      },
+      "tab_lines": [],
+      "trailing_ws_lines": [],
+      "long_lines": [],
+      "unused_imports": []
+    },
+    "failed_cases": [
+      {
+        "id": "core_02_pinched_canyon_advances_to_nearest_release_boundary",
+        "category": "core",
+        "passed": false,
+        "blockers": [
+          "B4_FLOAT_MONOTONIC_AND_BAND:para_p1_start_y"
+        ],
+        "diffs": [
+          "paragraph[p1].start_y: got=40.0 exp=0.0"
+        ],
+        "first_conflict_line": null,
+        "failing_input_summary": {
+          "container_width": 300,
+          "element_count": 3,
+          "description": "L(150x80) + R(145x40) leaves 5px < char_w(10); line 0 steps directly to nearest release y=40 (NOT y=80)"
+        },
+        "ascii_diagram": "[ACTUAL core_02_pinched_canyon_advances_to_nearest_release_boundary] W=300.0 H=80.0 (L=left R=right ==line B=bfc X=conflict)\n+------------------------------------------------------------+\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL==============================|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL==============================|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL==============================|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL==============================|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL==================............|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL==================............|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL==================............|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL==================............|\n+------------------------------------------------------------+\n[EXPECTED core_02_pinched_canyon_advances_to_nearest_release_boundary] W=300.0 H=80.0 (L=left R=right ==line B=bfc X=conflict)\n+------------------------------------------------------------+\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL.RRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL==============================|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL==============================|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL==============================|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL==============================|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL==================............|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL==================............|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL==================............|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL==================............|\n+------------------------------------------------------------+"
+      },
+      {
+        "id": "core_13_tall_line_height_avoids_deeper_intruding_float",
+        "category": "core",
+        "passed": false,
+        "blockers": [
+          "B3_NO_OVERLAP:para_p1_start_y"
+        ],
+        "diffs": [
+          "paragraph[p1].start_y: got=70.0 exp=0.0"
+        ],
+        "first_conflict_line": null,
+        "failing_input_summary": {
+          "container_width": 300,
+          "element_count": 3,
+          "description": "F1[0..30] narrow + F2[30..70] wide + line_height=50: interval [0,50) sees F2 and steps to avoid overlap"
+        },
+        "ascii_diagram": "[ACTUAL core_13_tall_line_height_avoids_deeper_intruding_float] W=300.0 H=120.0 (L=left R=right ==line B=bfc X=conflict)\n+------------------------------------------------------------+\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..............................|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..............................|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..............................|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..............................|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL........|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL........|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL........|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL........|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL........|\n|==========================..................................|\n|==========================..................................|\n|==========================..................................|\n|==========================..................................|\n|==========================..................................|\n|==========================..................................|\n|==========================..................................|\n+------------------------------------------------------------+\n[EXPECTED core_13_tall_line_height_avoids_deeper_intruding_float] W=300.0 H=120.0 (L=left R=right ==line B=bfc X=conflict)\n+------------------------------------------------------------+\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..............................|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..............................|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..............................|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..............................|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL........|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL........|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL........|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL........|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL........|\n|==========================..................................|\n|==========================..................................|\n|==========================..................................|\n|==========================..................................|\n|==========================..................................|\n|==========================..................................|\n|==========================..................................|\n+------------------------------------------------------------+"
+      },
+      {
+        "id": "edge_02_zero_width_corridor_pinched_no_stall",
+        "category": "edge",
+        "passed": false,
+        "blockers": [
+          "B6_LOOP_OR_STEP_BUDGET:para_p_start_y"
+        ],
+        "diffs": [
+          "paragraph[p].start_y: got=40.0 exp=0.0"
+        ],
+        "first_conflict_line": null,
+        "failing_input_summary": {
+          "container_width": 300,
+          "element_count": 3,
+          "description": "Bid #93482 zero-width stall control: L(150x40) + R(150x70) pinch corridor to 0px -> advances cleanly to y=40"
+        },
+        "ascii_diagram": "[ACTUAL edge_02_zero_width_corridor_pinched_no_stall] W=300.0 H=80.0 (L=left R=right ==line B=bfc X=conflict)\n+------------------------------------------------------------+\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|==============================RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|==============================RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|==============================RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|==============================RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|==================............RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|==================............RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|==================..........................................|\n|==================..........................................|\n+------------------------------------------------------------+\n[EXPECTED edge_02_zero_width_corridor_pinched_no_stall] W=300.0 H=80.0 (L=left R=right ==line B=bfc X=conflict)\n+------------------------------------------------------------+\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|==============================RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|==============================RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|==============================RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|==============================RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|==================............RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|==================............RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|==================..........................................|\n|==================..........................................|\n+------------------------------------------------------------+"
+      },
+      {
+        "id": "edge_09_fractional_float_heights_anti_1px_stepping",
+        "category": "edge",
+        "passed": false,
+        "blockers": [
+          "B4_FLOAT_MONOTONIC_AND_BAND:para_p_start_y"
+        ],
+        "diffs": [
+          "paragraph[p].start_y: got=17.35 exp=0.0"
+        ],
+        "first_conflict_line": null,
+        "failing_input_summary": {
+          "container_width": 240,
+          "element_count": 4,
+          "description": "Fractional float heights (17.35, 31.625, 48.125) prove exact release-boundary jumps and kill 1px steppers"
+        },
+        "ascii_diagram": "[ACTUAL edge_09_fractional_float_heights_anti_1px_stepping] W=240.0 H=77.3 (L=left R=right ==line B=bfc X=conflict)\n+------------------------------------------------------------+\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL===RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL===RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL===RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL===RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL===RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL===RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|...........................===..............................|\n|...........................===..............................|\n|...........................===..............................|\n|==========================================..................|\n|==========================================..................|\n|==========================================..................|\n+------------------------------------------------------------+\n[EXPECTED edge_09_fractional_float_heights_anti_1px_stepping] W=240.0 H=77.3 (L=left R=right ==line B=bfc X=conflict)\n+------------------------------------------------------------+\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL..RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL===RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL===RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL===RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL===RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL===RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLL===RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR|\n|...........................===..............................|\n|...........................===..............................|\n|...........................===..............................|\n|==========================================..................|\n|==========================================..................|\n|==========================================..................|\n+------------------------------------------------------------+"
+      },
+      {
+        "id": "edge_10_large_coordinate_scale_50000px_anti_1px_stepping",
+        "category": "edge",
+        "passed": false,
+        "blockers": [
+          "B4_FLOAT_MONOTONIC_AND_BAND:para_p_start_y"
+        ],
+        "diffs": [
+          "paragraph[p].start_y: got=50000.5 exp=0.0"
+        ],
+        "first_conflict_line": null,
+        "failing_input_summary": {
+          "container_width": 200,
+          "element_count": 3,
+          "description": "Huge 50000.5px float tests O(N) nearest-release-boundary jump (1 step) vs impossible 1px stepping"
+        },
+        "ascii_diagram": "[ACTUAL edge_10_large_coordinate_scale_50000px_anti_1px_stepping] W=200.0 H=50025.5 (L=left R=right ==line B=bfc X=conflict)\n+------------------------------------------------------------+\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n+------------------------------------------------------------+\n[EXPECTED edge_10_large_coordinate_scale_50000px_anti_1px_stepping] W=200.0 H=50025.5 (L=left R=right ==line B=bfc X=conflict)\n+------------------------------------------------------------+\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL..|\n+------------------------------------------------------------+"
+      },
+      {
+        "id": "edge_13_zero_width_container_all_oversized_stack",
+        "category": "edge",
+        "passed": false,
+        "blockers": [
+          "B6_LOOP_OR_STEP_BUDGET:para_p_start_y"
+        ],
+        "diffs": [
+          "paragraph[p].start_y: got=45.0 exp=0.0"
+        ],
+        "first_conflict_line": null,
+        "failing_input_summary": {
+          "container_width": 0,
+          "element_count": 3,
+          "description": "container_width=0: all positive-width floats & chars clear prior floats and stack cleanly without stall/drop"
+        },
+        "ascii_diagram": "[ACTUAL edge_13_zero_width_container_all_oversized_stack] W=40.0 H=105.0 (L=left R=right ==line B=bfc X=conflict)\n+------------------------------------------------------------+\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL|\n|RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...............|\n|RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...............|\n|RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...............|\n|RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...............|\n|===============.............................................|\n|===============.............................................|\n|===============.............................................|\n|===============.............................................|\n|===============.............................................|\n|===============.............................................|\n|===============.............................................|\n|===============.............................................|\n|===============.............................................|\n+------------------------------------------------------------+\n[EXPECTED edge_13_zero_width_container_all_oversized_stack] W=40.0 H=105.0 (L=left R=right ==line B=bfc X=conflict)\n+------------------------------------------------------------+\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL|\n|RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...............|\n|RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...............|\n|RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...............|\n|RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR...............|\n|===============.............................................|\n|===============.............................................|\n|===============.............................................|\n|===============.............................................|\n|===============.............................................|\n|===============.............................................|\n|===============.............................................|\n|===============.............................................|\n|===============.............................................|\n+------------------------------------------------------------+"
+      },
+      {
+        "id": "edge_18_stress_60_mixed_floats_paragraphs_bfc_clear_oversized",
+        "category": "edge",
+        "passed": false,
+        "blockers": [],
+        "diffs": [
+          "paragraph[p_over].start_y: got=372.0 exp=321.0",
+          "paragraph[p_canyon].start_y: got=484.0 exp=444.0"
+        ],
+        "first_conflict_line": null,
+        "failing_input_summary": {
+          "container_width": 360,
+          "element_count": 34,
+          "description": "Full page stress test: 26 staggered floats (margins, clears, fractional, oversized) + multi-paragraphs + nested BFCs (60+ boxes)"
+        },
+        "ascii_diagram": "[ACTUAL edge_18_stress_60_mixed_floats_paragraphs_bfc_clear_oversized] W=400.0 H=851.0 (L=left R=right ==line B=bfc X=conflict)\n+------------------------------------------------------------+\n|............................................................|\n|LLLLLLLLLLLL===============....RRRRRRRRR....................|\n|............====================================............|\n|LLLLLLLLLLLLLLLLLL...............RRRRRRRRRRRRRRRRRRRRR......|\n|..................LLLLLLLLLLLLLLLL..........................|\n|LLLLLLLLLLLLLLBBBBBBBBBBBBBBBBBBBBBBBB..RRRRRRRRRRRRRR......|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL|\n|============================================================|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLRRRRRRRRRRRRRRRRRRRRRRRRRRRR......|\n|=========================...................................|\n|==========================..................................|\n|LLLLLLLLLLLLLLLLLLLLLL=======..RRRRRRRRRRRRRRRRRRRRRRR......|\n|LLLLLLLLLLLL==========.........RRRRRRRRRRR..................|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL......RRRRRRRRRRRRRRRRR......|\n|LLLLLLLLLLLLLLLLLLLLLL============.........RRRRRRRRRRR......|\n|LLLLLLLLLLLLL.........=============================.........|\n+------------------------------------------------------------+\n[EXPECTED edge_18_stress_60_mixed_floats_paragraphs_bfc_clear_oversized] W=400.0 H=851.0 (L=left R=right ==line B=bfc X=conflict)\n+------------------------------------------------------------+\n|............................................................|\n|LLLLLLLLLLLL===============....RRRRRRRRR....................|\n|............====================================............|\n|LLLLLLLLLLLLLLLLLL...............RRRRRRRRRRRRRRRRRRRRR......|\n|..................LLLLLLLLLLLLLLLL..........................|\n|LLLLLLLLLLLLLLBBBBBBBBBBBBBBBBBBBBBBBB..RRRRRRRRRRRRRR......|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL|\n|============================================================|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLRRRRRRRRRRRRRRRRRRRRRRRRRRRR......|\n|=========================...................................|\n|==========================..................................|\n|LLLLLLLLLLLLLLLLLLLLLL=======..RRRRRRRRRRRRRRRRRRRRRRR......|\n|LLLLLLLLLLLL==========.........RRRRRRRRRRR..................|\n|LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL......RRRRRRRRRRRRRRRRR......|\n|LLLLLLLLLLLLLLLLLLLLLL============.........RRRRRRRRRRR......|\n|LLLLLLLLLLLLL.........=============================.........|\n+------------------------------------------------------------+"
+      }
+    ]
+  },
+  "blind_trial_meta": {
+    "order_id": 22793,
+    "bid_id": 93482,
+    "model": "Antigravity Isolated Blind Subagent (Gemini series)",
+    "subagent_id": "9b650315da05f23c3559f75f26a7a372",
+    "isolated_workspace": "/tmp/blind_trial_22793",
+    "docker_image": "b6-22793:latest",
+    "host_candidate_exit": 1
+  }
+}

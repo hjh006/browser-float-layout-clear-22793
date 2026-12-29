@@ -1,0 +1,35 @@
+{
+  "container_width": 120,
+  "establish_bfc": true,
+  "default_line_height": 20,
+  "default_ascent": 16,
+  "default_char_width": 10,
+  "glyph_widths": {
+    " ": 6,
+    "W": 16,
+    "i": 5
+  },
+  "collapse_margins": true,
+  "elements": [
+    {
+      "kind": "block",
+      "id": "header",
+      "height": 30,
+      "margin_bottom": 10
+    },
+    {
+      "kind": "paragraph",
+      "id": "intro",
+      "margin_top": 10,
+      "line_gap": 4,
+      "break_mode": "char",
+      "text": "ABCDEFGHIJKLMNOP"
+    },
+    {
+      "kind": "block",
+      "id": "footer",
+      "margin_top": 8,
+      "height": 24
+    }
+  ]
+}

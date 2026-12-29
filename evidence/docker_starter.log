@@ -1,0 +1,60 @@
+test_01_cli_sample_invocation (test_base.TestBaselineSmoke.test_01_cli_sample_invocation) ... ok
+test_02_vertical_blocks_auto_and_explicit_width (test_base.TestBaselineSmoke.test_02_vertical_blocks_auto_and_explicit_width) ... ok
+test_03_normal_block_margin_collapsing (test_base.TestBaselineSmoke.test_03_normal_block_margin_collapsing) ... ok
+test_04_normal_block_non_collapsing_margins (test_base.TestBaselineSmoke.test_04_normal_block_non_collapsing_margins) ... ok
+test_05_paragraph_char_wrapping_with_glyph_widths (test_base.TestBaselineSmoke.test_05_paragraph_char_wrapping_with_glyph_widths) ... ok
+test_06_paragraph_word_break_mode_character_conservation (test_base.TestBaselineSmoke.test_06_paragraph_word_break_mode_character_conservation) ... ok
+test_07_oversized_char_no_floats_zero_drop (test_base.TestBaselineSmoke.test_07_oversized_char_no_floats_zero_drop) ... ok
+test_08_empty_paragraph_and_bfc_children_without_floats (test_base.TestBaselineSmoke.test_08_empty_paragraph_and_bfc_children_without_floats) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.237s
+
+OK
+RUNNER RESULT: passed=False cases=6/44 blockers=334 rubric_100=42.25
+  FAIL core_01_staggered_dual_side_paragraph_line_by_line_wrap: first_conflict={'kind': 'float_float_overlap', 'bfc_id': 'root', 'box_a': 'fl', 'box_b': 'fr', 'cell': [0, 0]} diffs=['container_height: got=60.0 exp=80.0', 'normal_flow_height: got=60.0 exp=80.0'] blockers=['B3_NO_OVERLAP:grid_float_float:root:flxfr@(0,0)', 'B3_NO_OVERLAP:grid_float_line:root:flxp1#L0@(0,0)']
+  FAIL core_02_pinched_canyon_advances_to_nearest_release_boundary: first_conflict={'kind': 'float_float_overlap', 'bfc_id': 'root', 'box_a': 'fl', 'box_b': 'fr', 'cell': [0, 0]} diffs=['container_height: got=20.0 exp=80.0', 'normal_flow_height: got=20.0 exp=80.0'] blockers=['B3_NO_OVERLAP:grid_float_float:root:flxfr@(0,0)', 'B3_NO_OVERLAP:grid_float_line:root:flxp1#L0@(0,0)']
+  FAIL core_03_multi_stage_staggered_3_heights_release_steps: first_conflict={'kind': 'float_float_overlap', 'bfc_id': 'root', 'box_a': 'l1', 'box_b': 'l2', 'cell': [0, 0]} diffs=['container_height: got=0.0 exp=100.0', 'max_float_bottom: got=0.0 exp=100.0'] blockers=['B3_NO_OVERLAP:grid_float_float:root:l1xl2@(0,0)', 'B3_NO_OVERLAP:grid_float_float:root:l1xr1@(0,0)']
+  FAIL core_04_multi_stage_staggered_5_heights_canyon: first_conflict={'kind': 'float_float_overlap', 'bfc_id': 'root', 'box_a': 'l1', 'box_b': 'l2', 'cell': [0, 0]} diffs=['container_height: got=32.0 exp=106.0', 'normal_flow_height: got=32.0 exp=106.0'] blockers=['B3_NO_OVERLAP:grid_float_float:root:l1xl2@(0,0)', 'B3_NO_OVERLAP:grid_float_float:root:l1xl3@(0,0)']
+  FAIL core_05_multiple_left_floats_horizontal_packing_and_step: first_conflict={'kind': 'float_float_overlap', 'bfc_id': 'root', 'box_a': 'l1', 'box_b': 'l2', 'cell': [0, 0]} diffs=['container_height: got=0.0 exp=90.0', 'max_float_bottom: got=0.0 exp=90.0'] blockers=['B3_NO_OVERLAP:grid_float_float:root:l1xl2@(0,0)', 'B3_NO_OVERLAP:grid_float_float:root:l1xl3@(0,0)']
+
+--- FIRST FAILURE ASCII LAYOUT COMPARISON ---
+[ACTUAL core_01_staggered_dual_side_paragraph_line_by_line_wrap] W=300.0 H=60.0 (L=left R=right ==line B=bfc X=conflict)
++------------------------------------------------------------+
+|XXXXXXXXXXXXXXXXXXXX========================================|
+|XXXXXXXXXXXXXXXXXXXX========================================|
+|XXXXXXXXXXXXXXXXXXXX========================================|
+|XXXXXXXXXXXXXXXXXXXX========================================|
+|XXXXXXXXXXXXXXXXXXXX========================================|
+|XXXXXXXXXXXXXXXXXXXX========================================|
+|XXXXXXXXXXXXXXXXXXXX========================================|
+|XXXXXXXXXXXXXXXXXXXX========================================|
+|XXXXXXXXXXXXXXXXXXXX========================================|
+|XXXXXXXXXXXXXXXXXXXX========================================|
+|XXXXXXXXXXXXXXXXXXXX========================================|
+|XXXXLLLLLLLLLLLLLLLL........................................|
+|XXXXLLLLLLLLLLLLLLLL........................................|
+|XXXXLLLLLLLLLLLLLLLL........................................|
+|XXXXLLLLLLLLLLLLLLLL........................................|
+|XXXXLLLLLLLLLLLLLLLL........................................|
++------------------------------------------------------------+
+[EXPECTED core_01_staggered_dual_side_paragraph_line_by_line_wrap] W=300.0 H=80.0 (L=left R=right ==line B=bfc X=conflict)
++------------------------------------------------------------+
+|LLLLLLLLLLLLLLLLLLLL========================RRRRRRRRRRRRRRRR|
+|LLLLLLLLLLLLLLLLLLLL========================RRRRRRRRRRRRRRRR|
+|LLLLLLLLLLLLLLLLLLLL========================RRRRRRRRRRRRRRRR|
+|LLLLLLLLLLLLLLLLLLLL========================RRRRRRRRRRRRRRRR|
+|LLLLLLLLLLLLLLLLLLLL========================RRRRRRRRRRRRRRRR|
+|LLLLLLLLLLLLLLLLLLLL========================RRRRRRRRRRRRRRRR|
+|LLLLLLLLLLLLLLLLLLLL========================RRRRRRRRRRRRRRRR|
+|LLLLLLLLLLLLLLLLLLLL========================RRRRRRRRRRRRRRRR|
+|LLLLLLLLLLLLLLLLLLLL========================================|
+|LLLLLLLLLLLLLLLLLLLL========================================|
+|LLLLLLLLLLLLLLLLLLLL========================================|
+|LLLLLLLLLLLLLLLLLLLL========================================|
+|====================================........................|
+|====================================........................|
+|====================================........................|
+|====================================........................|
++------------------------------------------------------------+
+REWARD=0

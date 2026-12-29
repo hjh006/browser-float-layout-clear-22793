@@ -1,0 +1,65 @@
+{
+  "description": "10 targeted semantic mutants (including Bid #93482 mandatory off-by-one boundary, wrong clear, and zero-width stall controls) injected into solution/engine.py to prove 10/10 mutation kill rate.",
+  "mutants": [
+    {
+      "id": "M01_off_by_one_boundary_touch",
+      "description": "Bid #93482 fault control (边界差一): reject exact boundary-touching fits where req_width == avail_w",
+      "find": "if req_width <= avail_w + EPS:",
+      "replace": "if req_width < avail_w - EPS:"
+    },
+    {
+      "id": "M02_wrong_clear_side",
+      "description": "Bid #93482 fault control (错误清除): clear:left wrongly clears both left and right floats",
+      "find": "if clear_mode == \"left\":\n        return max((f.my1 for f in state.left_floats), default=0.0)",
+      "replace": "if clear_mode == \"left\":\n        return max((f.my1 for f in state.left_floats + state.right_floats), default=0.0)"
+    },
+    {
+      "id": "M03_zero_width_stall",
+      "description": "Bid #93482 fault control (零宽停滞): fail to advance y when available width is <= 0",
+      "find": "next_y = min(release_candidates)",
+      "replace": "next_y = y if avail_w <= EPS else min(release_candidates)"
+    },
+    {
+      "id": "M04_no_monotonic_float_top",
+      "description": "Omit last_float_top monotonic floor so a later float rises above an earlier dropped float (CSS 2.1 Rule 5)",
+      "find": "hyp_y = max(state.flow_y, state.last_float_top)",
+      "replace": "hyp_y = state.flow_y"
+    },
+    {
+      "id": "M05_jump_max_instead_of_min_release",
+      "description": "Jump to max(release_candidates) instead of nearest release boundary min(release_candidates)",
+      "find": "next_y = min(release_candidates)",
+      "replace": "next_y = max(release_candidates)"
+    },
+    {
+      "id": "M06_step_1px_instead_of_release_boundary",
+      "description": "Naive 1px vertical stepping instead of jumping to nearest release boundary",
+      "find": "next_y = min(release_candidates)\n        if next_y <= y + EPS or steps >= max_steps:\n            raise RuntimeError(f\"Zero-width layout stall detected at y={y}\")",
+      "replace": "next_y = y + 1.0"
+    },
+    {
+      "id": "M07_point_check_instead_of_vertical_span",
+      "description": "Check floats only at single y slice instead of full vertical span [y, y + height)",
+      "find": "if height > EPS:\n        return flt.my0 < y + height - EPS and flt.my1 > y + EPS",
+      "replace": "if height > EPS:\n        return flt.my0 <= y + EPS and flt.my1 > y + EPS"
+    },
+    {
+      "id": "M08_drop_oversized_char_breaks_conservation",
+      "description": "Drop oversized atomic character/word instead of placing it (violates 字符守恒)",
+      "find": "if oversized:\n            stats[\"oversized_count\"] += 1\n\n        avail_w = max(0.0, slot_right - slot_left)",
+      "replace": "if oversized:\n            stats[\"oversized_count\"] += 1\n            t_idx += 1\n            continue\n\n        avail_w = max(0.0, slot_right - slot_left)"
+    },
+    {
+      "id": "M09_right_float_wrong_x_alignment",
+      "description": "Place right float at container_width - outer_w instead of slot_right - outer_w (overlapping earlier right floats)",
+      "find": "elif side == \"right\":\n        mx0 = slot_right - outer_w",
+      "replace": "elif side == \"right\":\n        mx0 = state.container_width - outer_w"
+    },
+    {
+      "id": "M10_no_bfc_height_enclosure",
+      "description": "Fail to expand establish_bfc=True parent height to enclose overhanging floats",
+      "find": "container_height = max(normal_flow_h, max_float_b) if establish_bfc else normal_flow_h",
+      "replace": "container_height = normal_flow_h"
+    }
+  ]
+}
